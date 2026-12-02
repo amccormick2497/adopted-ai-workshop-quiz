@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI foundations quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@700;800&display=swap">
+<style>
+/*
+VOICE   warm and encouraging, like a facilitator across the table
+IDEA    a workshop warm-up card, one question at a time
+PICTURE the question card itself, with big Montserrat questions and option cards
+COLOUR  ink header band with coral and lime circles, off-white ground, white cards, forest actions
+LAYOUT  compact band, then one centred card up to 760px; stacks cleanly on phones
+*/
+:root{
+  --ink:#1D2621;--off:#F7F9F5;--white:#FFFFFF;--sage:#EAF0ED;--lime:#DFF2C9;
+  --forest:#3B7257;--coral:#EE6353;--muted:#3E4A44;--subtle:#6B7570;--mist:#BDD1C8;
+  --head:Montserrat,'Segoe UI',system-ui,sans-serif;
+  --font:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--off);color:var(--ink);font:17px/1.6 var(--font);overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+h1,h2{font-family:var(--head);font-weight:800;letter-spacing:-0.02em;margin:0;text-wrap:balance}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+
+/* Header band */
+.band{background:var(--ink);color:var(--off);position:relative;overflow:hidden;padding:20px max(5vw,20px)}
+.band::before,.band::after{content:'';position:absolute;border-radius:50%;pointer-events:none}
+.band::before{width:240px;height:240px;background:var(--coral);right:-90px;top:-150px;opacity:.9}
+.band::after{width:170px;height:170px;background:var(--lime);right:70px;top:-120px;opacity:.85}
+.band .in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative;z-index:1}
+.wordmark{font:800 18px/1 var(--head);letter-spacing:-0.02em;color:var(--off);white-space:nowrap}
+.wordmark span{color:var(--lime)}
+.roundtag{font:600 13px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--lime);white-space:nowrap}
+
+.hero{padding:clamp(32px,6vw,72px) max(5vw,20px) clamp(36px,6vw,72px)}
+.hero .in{display:block;max-width:760px}
+.hero .label{font:600 13px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--lime);margin:28px 0 14px}
+.hero h1{font-size:clamp(36px,6vw,58px);line-height:1.04;color:var(--off);max-width:13em}
+.hero p{color:var(--mist);margin:18px 0 0;max-width:34em;font-size:18px}
+.hero .wordmarkrow{display:flex;justify-content:space-between;align-items:center}
+
+main{flex:1;padding:clamp(24px,4vw,48px) max(5vw,16px) 64px}
+.card{max-width:760px;margin:0 auto;background:var(--white);border:1px solid var(--mist);border-radius:28px;padding:clamp(24px,4.5vw,48px)}
+.hidden{display:none !important}
+
+/* Welcome form */
+.form h2{font-size:clamp(24px,3vw,30px);line-height:1.1;margin-bottom:6px}
+.form .sub{color:var(--muted);margin:0 0 24px}
+.field{margin-bottom:20px}
+.field > label,.field > .lab{display:block;font:600 15px/1.3 var(--font);margin-bottom:8px}
+.field small{display:block;color:var(--subtle);font-size:14px;margin-top:6px}
+input[type=text],input[type=email],textarea{
+  width:100%;font:400 16px/1.55 var(--font);color:var(--ink);background:var(--off);
+  border:1px solid var(--mist);border-radius:16px;padding:13px 16px;outline:none;transition:border-color .15s}
+input:focus,textarea:focus{border-color:var(--forest)}
+textarea{min-height:150px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{cursor:pointer;border:1px solid var(--mist);background:var(--white);color:var(--ink);border-radius:999px;padding:12px 18px;font:600 15px/1 var(--font);min-height:46px}
+.seg button[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.scale button{cursor:pointer;border:1px solid var(--mist);background:var(--white);border-radius:18px;padding:12px 6px;min-height:64px;color:var(--ink)}
+.scale b{display:block;font:800 22px/1 var(--head)}
+.scale span{display:block;font-size:12px;color:var(--muted);margin-top:5px;line-height:1.25}
+.scale button[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
+
+/* Question */
+.progress{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.track{flex:1;height:8px;background:var(--sage);border-radius:999px;overflow:hidden}
+.fill{height:100%;background:var(--forest);border-radius:999px;width:0;transition:width .35s ease}
+.count{font:600 14px/1 var(--font);color:var(--muted);white-space:nowrap}
+.qlabel{font:600 13px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--forest);margin-bottom:12px}
+.qtext{font-size:clamp(22px,3.2vw,30px);line-height:1.15;margin-bottom:10px}
+.qhint{color:var(--muted);margin:0 0 22px;font-size:16px}
+.opts{display:grid;gap:10px;margin-top:22px}
+.opt{cursor:pointer;display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;
+  border:1px solid var(--mist);background:var(--white);border-radius:20px;padding:16px 18px;color:var(--ink);font:400 16px/1.5 var(--font);transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--forest)}
+.opt .let{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--mist);display:grid;place-items:center;font:700 14px/1 var(--head);color:var(--forest);background:var(--off)}
+.opt[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
+.opt[aria-pressed=true] .let{background:var(--forest);border-color:var(--forest);color:var(--white)}
+.counter{text-align:right;color:var(--subtle);font-size:13px;margin-top:6px}
+
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:30px;flex-wrap:wrap}
+.btn{cursor:pointer;border-radius:999px;font:600 16px/1 var(--font);padding:15px 28px;min-height:50px;border:1px solid var(--forest);background:var(--forest);color:var(--white)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:var(--white);color:var(--ink);border-color:var(--mist)}
+.err{color:var(--ink);background:#fde3df;border-radius:14px;padding:10px 14px;font-size:15px;margin-top:16px}
+
+/* Done */
+.done{text-align:left}
+.done .big{font:800 clamp(64px,10vw,96px)/0.9 var(--head);color:var(--coral);margin-bottom:12px}
+.done h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin-bottom:14px}
+.done p{color:var(--muted);margin:0 0 12px;max-width:34em}
+.note{background:var(--lime);border-radius:20px;padding:16px 20px;margin-top:22px;color:var(--ink)}
+
+footer{background:var(--sage);padding:18px max(5vw,20px);font-size:14px;color:var(--muted)}
+footer .in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+#topband::before{width:160px;height:160px;right:-70px;top:-110px}
+#topband::after{width:110px;height:110px;right:40px;top:-80px}
+@media(max-width:600px){.roundtag{display:none}}
+input:focus-visible,textarea:focus-visible{outline:none}
+/* Review */
+.sendbox{background:var(--lime);border-radius:24px;padding:22px 24px;margin:22px 0 32px}
+.sendsteps{margin:0 0 16px;padding-left:22px;color:var(--ink)}
+.sendsteps li{margin-bottom:6px}
+.sendsteps a{color:var(--forest);font-weight:600}
+.sendsteps strong{font-weight:600;overflow-wrap:anywhere}
+.sendrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sendbox .btn.ghost{background:var(--white);border-color:var(--white)}
+.copied{font:600 14px/1.3 var(--font);color:var(--forest)}
+.revhead{font:800 22px/1.1 var(--head);letter-spacing:-0.02em;margin:0 0 14px}
+.review{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.review li{border:1px solid var(--mist);border-radius:20px;padding:16px 18px;background:var(--off)}
+.review .rq{font-weight:600;margin:0 0 6px;font-size:15.5px;line-height:1.45}
+.review .rq span{color:var(--forest);margin-right:6px}
+.review .ra{margin:0;color:var(--muted);font-size:15.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band" id="topband">
+  <div class="in">
+    <div class="wordmark" title="Logo placeholder. Swap in the real Adopted AI logo.">Adopted <span>AI</span></div>
+    <div class="roundtag" id="roundtag"></div>
+  </div>
+</header>
+
+<header class="band hero hidden" id="hero">
+  <div class="in">
+    <div class="wordmarkrow"><div class="wordmark" title="Logo placeholder. Swap in the real Adopted AI logo.">Adopted <span>AI</span></div></div>
+    <div class="label">AI foundations</div>
+    <h1 id="heroTitle">Where are you starting from?</h1>
+    <p id="heroText">Sixteen quick questions on how AI actually works. Answer honestly and take your best guess if you're not sure. We'll do it again at the end of the session to see what's changed.</p>
+  </div>
+</header>
+
+<main>
+  <!-- Welcome -->
+  <section class="card form" id="welcome">
+    <h2>Before you begin</h2>
+    <p class="sub">About eight minutes. Your answers go to the session facilitators only.</p>
+
+    <div class="field">
+      <div class="lab" id="roundLab">When are you taking this?</div>
+      <div class="seg" role="group" aria-labelledby="roundLab">
+        <button type="button" data-round="Before" aria-pressed="true">Start of the session</button>
+        <button type="button" data-round="After" aria-pressed="false">End of the session</button>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="field">
+        <label for="name">First name</label>
+        <input id="name" type="text" autocomplete="given-name" maxlength="80">
+      </div>
+      <div class="field">
+        <label for="email">Work email</label>
+        <input id="email" type="email" autocomplete="email" maxlength="120">
+      </div>
+    </div>
+    <p class="sub" style="margin-top:-8px;font-size:14px">Use the same email both times so we can match your answers.</p>
+
+    <div class="field">
+      <div class="lab" id="confLab">How confident do you feel using AI at work today?</div>
+      <div class="scale" role="group" aria-labelledby="confLab" id="scale"></div>
+    </div>
+
+    <div class="nav" style="justify-content:flex-end">
+      <button class="btn" id="startBtn" disabled>Start the quiz</button>
+    </div>
+  </section>
+
+  <!-- Question -->
+  <section class="card hidden" id="quiz" aria-live="polite">
+    <div class="progress">
+      <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="qlabel" id="qlabel"></div>
+    <h2 class="qtext" id="qtext"></h2>
+    <p class="qhint" id="qhint"></p>
+    <div id="answer"></div>
+    <div id="error" class="err hidden" role="alert"></div>
+    <div class="nav">
+      <button class="btn ghost" id="backBtn">Back</button>
+      <button class="btn" id="nextBtn" disabled>Next</button>
+    </div>
+  </section>
+
+  <!-- Done -->
+  <section class="card done hidden" id="done">
+    <div class="qlabel">One last step</div>
+    <h2 id="doneTitle">Thank you</h2>
+    <p id="doneText"></p>
+    <div class="sendbox">
+      <ol class="sendsteps">
+        <li>Copy your answers with the button below.</li>
+        <li>Paste them into an email to <a id="sendLink" href="#"></a>.</li>
+        <li>Use this subject line so we can match your answers: <strong id="subjectLine"></strong></li>
+      </ol>
+      <div class="sendrow">
+        <button class="btn" id="copyBtn" type="button">Copy my answers</button>
+        <button class="btn ghost" id="copySubject" type="button">Copy subject line</button>
+        <span class="copied" id="copyMsg" role="status"></span>
+      </div>
+    </div>
+    <h3 class="revhead">Your answers</h3>
+    <ol class="review" id="review"></ol>
+    <div class="nav">
+      <button class="btn ghost" id="editBtn" type="button">Change an answer</button>
+      <button class="btn" id="copyBtn2" type="button">Copy my answers</button>
+    </div>
+  </section>
+</main>
+
+<footer><div class="in"><span>Business first. AI second. Humans throughout.</span><span>AI, actually adopted.</span></div></footer>
+
+<script>
+{
+  // ----- Settings -----
+  // Where participants are asked to send their copied answers.
+  const SEND_TO = 'andrea@adoptedai.co.uk';
+
+  const QUESTIONS = [
+    { id:'q1', label:'How it works', type:'mc',
+      text:'When you ask a tool like ChatGPT or Claude a question, what is it actually doing to write the reply?',
+      opts:[['a','Looking up the answer in a huge database of facts'],
+            ['b','Predicting likely next words, one small piece at a time, based on patterns it learned in training'],
+            ['c','Searching the internet and copying the best answer it finds'],
+            ['d','Reasoning about the world in the same way a person does']] },
+    { id:'q2', label:'The intern', type:'mc',
+      text:'People often compare AI to a very bright new intern. Which description fits that intern best?',
+      opts:[['a','Knows your company, your clients and your history inside out'],
+            ['b','Never gets things wrong, as long as they sound confident'],
+            ['c','Quick and capable, but only as good as the brief and context you give them'],
+            ['d','Can be left alone on anything once they have been shown it once']] },
+    { id:'q3', label:'Key terms', type:'mc',
+      text:'What is a "model" in AI?',
+      opts:[['a','The trained system of patterns, learned from huge amounts of data, that produces the replies'],
+            ['b','The app or website you type your question into'],
+            ['c','A saved template of a good prompt'],
+            ['d','The person at the AI company who reviews each answer']] },
+    { id:'q4', label:'Key terms', type:'mc',
+      text:'What does "generative" mean in generative AI?',
+      opts:[['a','It is the latest generation of computer software'],
+            ['b','It generates income for the business automatically'],
+            ['c','It can only repeat what it has seen before, word for word'],
+            ['d','It creates new content, such as text, images or code, rather than only finding or sorting what exists']] },
+    { id:'q5', label:'The intern', type:'mc',
+      text:'Your AI intern hands you a report that quotes a statistic and names its source. The source does not exist. What is this called?',
+      opts:[['a','A bias'],['b','A hallucination'],['c','A data breach'],['d','A system error']] },
+    { id:'q6', label:'Why it happens', type:'mc',
+      text:'Why do hallucinations happen?',
+      opts:[['a','The AI is deliberately trying to mislead you'],
+            ['b','They only happen on free versions of AI tools'],
+            ['c','It predicts what sounds right, and what sounds right is not always what is true'],
+            ['d','The tool has lost its internet connection']] },
+    { id:'q7', label:'How it knows things', type:'mc',
+      text:'Where does an AI model’s general knowledge come from?',
+      opts:[['a','Training on a huge amount of text up to a cutoff date. Anything newer or private has to come from you, or from tools like web search'],
+            ['b','It reads your company’s files and emails automatically'],
+            ['c','It retrains itself on every conversation as it happens'],
+            ['d','Engineers type in the facts one at a time']] },
+    { id:'q8', label:'The intern', type:'mc',
+      text:'Think of the "context window" as the intern’s desk. What does that mean?',
+      opts:[['a','It is the intern’s permanent memory of everything you have ever discussed'],
+            ['b','It is the size of the screen the AI can see'],
+            ['c','It is the number of people who can use the AI at once'],
+            ['d','It is what the AI can see and work with right now, in this conversation']] },
+    { id:'q9', label:'How it works', type:'mc',
+      text:'You give the same prompt twice and get two different answers. Why?',
+      opts:[['a','Something has gone wrong with the tool and it needs resetting'],
+            ['b','Each reply is written fresh, and at every step it picks from several likely next words rather than always the single most likely one'],
+            ['c','Someone at the AI company reviewed your first answer and changed it'],
+            ['d','The model updated itself after your first question and now knows more']] },
+    { id:'q10', label:'Why briefs matter', type:'mc',
+      text:'Why does a clear, detailed brief usually get you a better answer?',
+      opts:[['a','Longer prompts get access to a more powerful version of the AI'],
+            ['b','The AI responds better when you are polite'],
+            ['c','More context narrows down what a good answer looks like, so its predictions get closer to what you need'],
+            ['d','It makes the AI take more time and try harder']] },
+    { id:'q11', label:'Humans throughout', type:'mc',
+      text:'Your AI intern finishes an email to a client. Who is responsible for checking it before it goes out?',
+      opts:[['a','The AI company'],['b','The AI itself, because it checks its own work'],
+            ['c','Nobody, if the AI sounded confident'],['d','You']] },
+    { id:'q12', label:'Critical thinking', type:'mc',
+      text:'AI gives you a confident, well-written summary of a competitor\u2019s pricing for a board paper. What is the best next step?',
+      opts:[['a','Check the key figures against a source you trust before the summary goes anywhere'],
+            ['b','Ask the AI whether it is sure, and use the summary if it says yes'],
+            ['c','Use it as it is, because the detail and confidence suggest it is accurate'],
+            ['d','Throw it away, because AI can never be trusted with facts or figures']] },
+    { id:'q13', label:'In your words', type:'open',
+      text:'A colleague asks you what AI like ChatGPT or Claude actually is. How would you explain it in a sentence or two?',
+      hint:'There is no right answer here. Your own words are perfect.' },
+    { id:'q14', label:'In your words', type:'open',
+      text:'Think of a time AI gave you an answer that was wrong or not quite right. Why do you think that happened?',
+      hint:'If you have not used AI much yet, tell us what you would worry might go wrong.' },
+    { id:'q15', label:'In your words', type:'open',
+      text:'If AI were a new intern on your team, what is one task you would hand them, and what would you need to tell them first?',
+      hint:'Think about what a capable person new to your team would need to know.' },
+    { id:'q16', label:'In your words', type:'open',
+      text:'What is the biggest question or worry you have about using AI at work?',
+      hint:'Anything goes. We will use these to shape the session.' }
+  ];
+
+  const CONF = ['Not at all','A little','Somewhat','Fairly','Very'];
+  const KEY = 'adopted-ai-quiz-v1';
+  const $ = id => document.getElementById(id);
+
+  let state = { round:'Before', name:'', email:'', confidence:0, answers:{}, step:-1 };
+  let atWelcome = true;
+
+  // Restore progress after an accidental refresh.
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved) state = Object.assign(state, saved);
+  } catch (e) {}
+  const urlRound = new URLSearchParams(location.search).get('round');
+  const finished = () => state.step >= QUESTIONS.length;
+  if (finished()) state.completedRound = state.completedRound || state.round;
+  const canSetRound = state.step < 0 || finished();
+  if (urlRound && /^after$/i.test(urlRound) && canSetRound) state.round = 'After';
+  if (urlRound && /^before$/i.test(urlRound) && canSetRound) state.round = 'Before';
+
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+  // ---------- Welcome ----------
+  $('scale').innerHTML = CONF.map((c, i) =>
+    `<button type="button" data-v="${i+1}" aria-pressed="false"><b>${i+1}</b><span>${c}</span></button>`).join('');
+
+  function paintWelcome() {
+    const after = state.round === 'After';
+    document.querySelectorAll('[data-round]').forEach(b => b.setAttribute('aria-pressed', b.dataset.round === state.round));
+    document.querySelectorAll('#scale button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === state.confidence));
+    $('heroTitle').textContent = after ? 'How far have you come?' : 'Where are you starting from?';
+    $('heroText').textContent = after
+      ? 'The same sixteen questions as this morning. Answer with what you know now, and we’ll compare the two.'
+      : 'Sixteen quick questions on how AI actually works. Answer honestly and take your best guess if you’re not sure. We’ll do it again at the end of the session to see what’s changed.';
+    const doneThisRound = finished() && state.completedRound === state.round;
+    $('startBtn').textContent = doneThisRound ? 'See my answers again'
+      : (state.step > 0 && !finished()) ? 'Carry on where you left off' : 'Start the quiz';
+    $('startBtn').disabled = !(state.name.trim() && validEmail(state.email.trim()) && state.confidence);
+  }
+  $('name').value = state.name; $('email').value = state.email;
+  document.querySelectorAll('[data-round]').forEach(b => b.addEventListener('click', () => { state.round = b.dataset.round; save(); paintWelcome(); }));
+  document.querySelectorAll('#scale button').forEach(b => b.addEventListener('click', () => { state.confidence = +b.dataset.v; save(); paintWelcome(); }));
+  $('name').addEventListener('input', e => { state.name = e.target.value; save(); paintWelcome(); });
+  $('email').addEventListener('input', e => { state.email = e.target.value; save(); paintWelcome(); });
+  $('startBtn').addEventListener('click', () => {
+    atWelcome = false;
+    // A new round after finishing one starts with a clean slate.
+    if (finished() && state.completedRound !== state.round) { state.answers = {}; state.step = 0; state.completedRound = null; }
+    state.step = Math.max(state.step, 0); save(); show();
+  });
+
+  // ---------- Questions ----------
+  function renderQuestion() {
+    const q = QUESTIONS[state.step];
+    const n = state.step + 1;
+    $('fill').style.width = (n / QUESTIONS.length * 100) + '%';
+    $('count').textContent = `Question ${n} of ${QUESTIONS.length}`;
+    $('qlabel').textContent = q.label;
+    $('qtext').textContent = q.text;
+    $('qhint').textContent = q.type === 'open' ? q.hint : 'Choose one answer.';
+    $('error').classList.add('hidden');
+    $('backBtn').style.visibility = state.step === 0 ? 'hidden' : 'visible';
+    $('nextBtn').textContent = n === QUESTIONS.length ? 'Submit' : 'Next';
+
+    const box = $('answer');
+    box.innerHTML = '';
+    if (q.type === 'mc') {
+      const wrap = document.createElement('div');
+      wrap.className = 'opts';
+      wrap.setAttribute('role', 'group');
+      wrap.setAttribute('aria-label', q.text);
+      q.opts.forEach(([id, text]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'opt';
+        b.setAttribute('aria-pressed', state.answers[q.id]?.id === id);
+        const l = document.createElement('span'); l.className = 'let'; l.textContent = id.toUpperCase();
+        const t = document.createElement('span'); t.textContent = text;
+        b.append(l, t);
+        b.addEventListener('click', () => {
+          state.answers[q.id] = { id, text }; save();
+          wrap.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-pressed', o === b));
+          $('nextBtn').disabled = false;
+        });
+        wrap.appendChild(b);
+      });
+      box.appendChild(wrap);
+      $('nextBtn').disabled = !state.answers[q.id];
+    } else {
+      const ta = document.createElement('textarea');
+      ta.maxLength = 2000;
+      ta.setAttribute('aria-label', q.text);
+      ta.placeholder = 'Type your answer';
+      ta.value = state.answers[q.id]?.text || '';
+      const c = document.createElement('div'); c.className = 'counter';
+      const upd = () => {
+        state.answers[q.id] = { text: ta.value }; save();
+        $('nextBtn').disabled = ta.value.trim().length < 2;
+        c.textContent = ta.value.length > 1800 ? `${2000 - ta.value.length} characters left` : '';
+      };
+      ta.addEventListener('input', upd);
+      box.append(ta, c);
+      $('nextBtn').disabled = ta.value.trim().length < 2;
+      setTimeout(() => ta.focus(), 50);
+    }
+  }
+
+  $('backBtn').addEventListener('click', () => { if (state.step > 0) { state.step--; save(); show(); document.activeElement.blur(); } });
+  $('nextBtn').addEventListener('click', async () => {
+    if (state.step < QUESTIONS.length - 1) { state.step++; save(); show(); document.activeElement.blur(); window.scrollTo({ top: 0 }); return; }
+    await submit();
+  });
+
+  // ---------- Review and copy ----------
+  const subjectLine = () => `AI quiz | ${state.round} | ${state.name.trim()}`;
+  const answerFor = q => {
+    const a = state.answers[q.id] || {};
+    if (q.type === 'mc') return a.id ? `${a.id.toUpperCase()}. ${a.text}` : '(no answer)';
+    return (a.text || '').trim() || '(no answer)';
+  };
+
+  function answersAsText() {
+    const lines = [
+      `Subject: ${subjectLine()}`,
+      '',
+      `Name: ${state.name.trim()}`,
+      `Email: ${state.email.trim()}`,
+      `Round: ${state.round === 'After' ? 'After (end of session)' : 'Before (start of session)'}`,
+      `Confidence using AI at work (1 to 5): ${state.confidence}`,
+      ''
+    ];
+    QUESTIONS.forEach((q, i) => {
+      lines.push(`Q${i + 1}. ${q.text}`);
+      lines.push(`Answer: ${answerFor(q)}`);
+      lines.push('');
+    });
+    return lines.join('\n').trim();
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) {
+      // Fallback for browsers that block the clipboard API.
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) {}
+      ta.remove();
+      return ok;
+    }
+  }
+
+  function flash(msg) {
+    $('copyMsg').textContent = msg;
+    clearTimeout(flash.t);
+    flash.t = setTimeout(() => { $('copyMsg').textContent = ''; }, 4000);
+  }
+
+  async function copyAnswers(btn) {
+    const ok = await copyText(answersAsText());
+    const label = btn.textContent;
+    btn.textContent = ok ? 'Copied' : 'Copy failed';
+    flash(ok ? `Copied. Now paste them into an email to ${SEND_TO}.` : 'Copying did not work. Please select your answers below and copy them by hand.');
+    setTimeout(() => { btn.textContent = label; }, 2500);
+  }
+
+  $('copyBtn').addEventListener('click', e => copyAnswers(e.currentTarget));
+  $('copyBtn2').addEventListener('click', e => copyAnswers(e.currentTarget));
+  $('copySubject').addEventListener('click', async () => {
+    const ok = await copyText(subjectLine());
+    flash(ok ? 'Subject line copied.' : 'Copying did not work. Please type the subject line by hand.');
+  });
+  $('editBtn').addEventListener('click', () => {
+    state.step = QUESTIONS.length - 1; save(); show(); window.scrollTo({ top: 0 });
+  });
+
+  function renderReview() {
+    const name = state.name.trim();
+    const after = state.round === 'After';
+    $('doneTitle').textContent = `Thank you, ${name}. Please send us your answers.`;
+    $('doneText').textContent = after
+      ? 'That’s the end-of-session check done. Send your answers over and we’ll look at how the room has shifted since the start.'
+      : 'This gives us a clear picture of where the room is starting from. We won’t share the right answers yet, because we’ll work through them together during the session.';
+    $('sendLink').textContent = SEND_TO;
+    $('sendLink').href = `mailto:${SEND_TO}?subject=${encodeURIComponent(subjectLine())}`;
+    $('subjectLine').textContent = subjectLine();
+    const list = $('review');
+    list.innerHTML = '';
+    QUESTIONS.forEach((q, i) => {
+      const li = document.createElement('li');
+      const pq = document.createElement('p'); pq.className = 'rq';
+      const num = document.createElement('span'); num.textContent = `Q${i + 1}`;
+      pq.append(num, document.createTextNode(q.text));
+      const pa = document.createElement('p'); pa.className = 'ra';
+      pa.textContent = answerFor(q);
+      li.append(pq, pa);
+      list.appendChild(li);
+    });
+  }
+
+  function submit() {
+    state.step = QUESTIONS.length; state.completedRound = state.round; save();
+    show(); window.scrollTo({ top: 0 });
+  }
+
+  // ---------- Screens ----------
+  function show() {
+    const s = atWelcome ? -1 : state.step;
+    $('roundtag').textContent = state.round === 'After' ? 'End of session' : 'Start of session';
+    if (s < 0) {
+      $('hero').classList.remove('hidden'); $('topband').classList.add('hidden');
+      $('welcome').classList.remove('hidden'); $('quiz').classList.add('hidden'); $('done').classList.add('hidden');
+      paintWelcome();
+    } else if (s < QUESTIONS.length) {
+      $('hero').classList.add('hidden'); $('topband').classList.remove('hidden');
+      $('welcome').classList.add('hidden'); $('quiz').classList.remove('hidden'); $('done').classList.add('hidden');
+      renderQuestion();
+    } else {
+      $('hero').classList.add('hidden'); $('topband').classList.remove('hidden');
+      $('welcome').classList.add('hidden'); $('quiz').classList.add('hidden'); $('done').classList.remove('hidden');
+      renderReview();
+    }
+  }
+
+  // Always open on the welcome screen. After a refresh, details are kept and the button offers to carry on.
+  show();
+}
+</script>
+</body>
+</html>
